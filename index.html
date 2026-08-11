@@ -1,0 +1,391 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>NOMADA XPLORE | Discover Chile. Play. Protect.</title>
+    <!-- Google Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet">
+    <!-- SweetAlert2 CSS -->
+    <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+    <!-- CSS File -->
+    <link rel="stylesheet" href="styles.css">
+</head>
+<body onload="checkUserSession()">
+
+    <!-- TOP BAR / NAVBAR CON LOGO EN LA ESQUINA SUPERIOR IZQUIERDA -->
+    <nav class="navbar">
+        <div class="nav-brand">
+            <a href="#" class="logo-link">
+                <!-- LOGOTIPO INTEGRADO (Asegúrate de que tu imagen se llame logo.png o cambia el nombre aquí) -->
+                <img src="images/logo_NX.png.png" alt="Nomada Xplore " class="nav-logo-img">
+            </a>
+        </div>
+        <div id="nav-auth-container">
+            <!-- Esto cambiará dinámicamente si el usuario ha iniciado sesión -->
+            <button class="btn-login-nav" onclick="openLoginModal()">👤 Sign In</button>
+        </div>
+    </nav>
+
+    <!-- HERO SECTION -->
+    <header class="hero">
+        <div class="hero-overlay"></div>
+        <div class="hero-content">
+            <span class="badge">🌍 ECO-ADVENTURE GAMIFIED</span>
+            
+            <!-- BARRA DE BÚSQUEDA Y RESULTADOS FLOTANTES -->
+            <div class="search-bar-container">
+                <input type="text" id="searchInput" placeholder="🔍 Search quests, regions or activities..." onkeyup="searchQuests()">
+                
+                <!-- CONTENEDOR FLOTANTE PARA LA TARJETA BUSCADA -->
+                <div id="search-results-box" class="search-results-box"></div>
+            </div>
+
+            <h1>NOMADA XPLORE</h1>
+            <p>“Explore Chile while making a positive impact.”</p>
+            <a href="#explore" class="btn-quest">
+                <span>🎮 START YOUR QUEST</span>
+            </a>
+        </div>
+    </header>
+
+    <!-- PROFESSIONAL LOGIN MODAL -->
+    <div id="loginModal" class="modal-overlay">
+        <div class="modal-card">
+            <button class="modal-close" onclick="closeLoginModal()">&times;</button>
+            <div class="modal-header">
+                <h2>Welcome Back, Explorer</h2>
+                <p>Log in to track your EcoPoints and active quests.</p>
+            </div>
+            <form class="login-form" onsubmit="handleLogin(event)">
+                <div class="form-group">
+                    <label for="email">Email Address</label>
+                    <input type="email" id="email" placeholder="explorer@nomadaxplore.com" required>
+                </div>
+                <div class="form-group">
+                    <label for="password">Password</label>
+                    <input type="password" id="password" placeholder="••••••••" required>
+                </div>
+                <div class="form-options">
+                    <label class="remember-me">
+                        <input type="checkbox"> Remember me
+                    </label>
+                    <a href="#" class="forgot-password">Forgot password?</a>
+                </div>
+                <button type="submit" class="btn-submit-login">Log In</button>
+            </form>
+            <div class="modal-footer">
+                <p>Don't have an account? <a href="#" onclick="showSignupAlert(event)">Sign up for free</a></p>
+            </div>
+        </div>
+    </div>
+
+    <!-- PROFILE MODAL / DASHBOARD -->
+    <div id="profileModal" class="modal-overlay">
+        <div class="modal-card profile-card">
+            <button class="modal-close" onclick="closeProfileModal()">&times;</button>
+            <div class="modal-header" style="text-align: center;">
+                <div class="profile-avatar">🌱</div>
+                <h2 id="profile-username">Explorer</h2>
+                <p id="profile-email" style="margin-bottom: 15px;">explorer@nomadaxplore.com</p>
+                <span class="badge" style="display: inline-block;">🏆 Level 1 Eco-Warrior</span>
+            </div>
+            
+            <div class="profile-stats">
+                <div class="stat-box">
+                    <h3>350</h3>
+                    <p>EcoPoints</p>
+                </div>
+                <div class="stat-box">
+                    <h3>3</h3>
+                    <p>Quests Done</p>
+                </div>
+            </div>
+
+            <button onclick="logout()" class="btn-submit-login" style="background-color: #d90429; color: white; margin-top: 20px;">Log Out</button>
+        </div>
+    </div>
+
+    <!-- 3 CONCEPTS / FEATURES -->
+    <section class="features-section">
+        <div class="features-container">
+            <div class="feature-card">
+                <div class="icon-box">🌱</div>
+                <h3>Travel Sustainably</h3>
+                <p>Minimize your footprint and protect native ecosystems as you journey.</p>
+            </div>
+            <div class="feature-card">
+                <div class="icon-box">🎮</div>
+                <h3>Complete Challenges</h3>
+                <p>Engage in real-world ecological and cultural missions across regions.</p>
+            </div>
+            <div class="feature-card">
+                <div class="icon-box">🏆</div>
+                <h3>Earn Rewards</h3>
+                <p>Collect EcoPoints, level up your profile, and unlock exclusive perks.</p>
+            </div>
+        </div>
+    </section>
+
+    <!-- EXPLORE CHILE SECTION -->
+    <section class="explore" id="explore">
+        <div class="explore-header">
+            <h2>🗺️ EXPLORE CHILE</h2>
+            <p>Select a territory to unlock missions and local eco-challenges.</p>
+        </div>
+        
+        <!-- ZONES GRID BUTTONS -->
+        <div class="zones-grid">
+            <button class="zone-btn" onclick="showZone('north', this)">
+                <span class="zone-icon">🌵</span>
+                <span class="zone-name">NORTH</span>
+                <span class="zone-places">Atacama & Arica</span>
+            </button>
+            <button class="zone-btn" onclick="showZone('central', this)">
+                <span class="zone-icon">🏙️</span>
+                <span class="zone-name">CENTRAL</span>
+                <span class="zone-places">Pichilemu</span>
+            </button>
+            <button class="zone-btn" onclick="showZone('south', this)">
+                <span class="zone-icon">🌲</span>
+                <span class="zone-name">SOUTH</span>
+                <span class="zone-places">Chiloé</span>
+            </button>
+            <button class="zone-btn" onclick="showZone('patagonia', this)">
+                <span class="zone-icon">🏔️</span>
+                <span class="zone-name">PATAGONIA</span>
+                <span class="zone-places">Torres del Paine</span>
+            </button>
+        </div>
+
+        <div id="default-hint" class="default-hint">
+            <p>👆 Click any territory above to reveal its destinations and active quests!</p>
+        </div>
+
+        <!-- DESTINATIONS CONTAINERS -->
+        
+        <!-- NORTH ZONE -->
+        <div id="zone-north" class="destinations-container">
+            <div class="destination-card">
+                <div class="card-img-wrapper">
+                    <img src="images/spda.jpg" alt="San Pedro de Atacama">
+                    <span class="points-tag">+150 EcoPoints</span>
+                </div>
+                <div class="destination-content">
+                    <h3>San Pedro de Atacama</h3>
+                    <p class="activity">🔭 <strong>Activity:</strong> Stargazing & Desert Trekking</p>
+                    <p class="challenge">♻️ <strong>Eco Challenge:</strong> Zero-waste desert camping & solar energy use</p>
+                </div>
+            </div>
+            <div class="destination-card">
+                <div class="card-img-wrapper">
+                    <img src="images/mda.jpg" alt="Arica">
+                    <span class="points-tag">+120 EcoPoints</span>
+                </div>
+                <div class="destination-content">
+                    <h3>Arica</h3>
+                    <p class="activity">🏄 <strong>Activity:</strong> Coastal surf & Morro viewpoint exploration</p>
+                    <p class="challenge">♻️ <strong>Eco Challenge:</strong> Cliffside plastic cleanup & marine protection</p>
+                </div>
+            </div>
+        </div>
+
+        <!-- CENTRAL ZONE -->
+        <div id="zone-central" class="destinations-container">
+            <div class="destination-card">
+                <div class="card-img-wrapper">
+                    <img src="images/pichilemu.jpg" alt="Pichilemu">
+                    <span class="points-tag">+100 EcoPoints</span>
+                </div>
+                <div class="destination-content">
+                    <h3>Pichilemu</h3>
+                    <p class="activity">🌊 <strong>Activity:</strong> World-class waves at Punta de Lobos</p>
+                    <p class="challenge">♻️ <strong>Eco Challenge:</strong> Beach cleanup & local plastic reduction mission</p>
+                </div>
+            </div>
+        </div>
+
+        <!-- SOUTH ZONE -->
+        <div id="zone-south" class="destinations-container">
+            <div class="destination-card">
+                <div class="card-img-wrapper">
+                    <img src="images/chiloe.jpg" alt="Chiloé">
+                    <span class="points-tag">+140 EcoPoints</span>
+                </div>
+                <div class="destination-content">
+                    <h3>Chiloé</h3>
+                    <p class="activity">🪵 <strong>Activity:</strong> Palafitos architecture & native forest trails</p>
+                    <p class="challenge">♻️ <strong>Eco Challenge:</strong> Native tree planting & wetland conservation</p>
+                </div>
+            </div>
+        </div>
+
+        <!-- PATAGONIA ZONE -->
+        <div id="zone-patagonia" class="destinations-container">
+            <div class="destination-card">
+                <div class="card-img-wrapper">
+                    <img src="images/tdp.jpg" alt="Torres del Paine">
+                    <span class="points-tag">+200 EcoPoints</span>
+                </div>
+                <div class="destination-content">
+                    <h3>Torres del Paine</h3>
+                    <p class="activity">🏔️ <strong>Activity:</strong> Glaciers & legendary trekking tracks</p>
+                    <p class="challenge">♻️ <strong>Eco Challenge:</strong> Leave No Trace hiking & trail restoration</p>
+                </div>
+            </div>
+        </div>
+
+    </section>
+
+    <!-- FOOTER -->
+    <footer>
+        <div class="footer-content">
+            <h3>NOMADA XPLORE</h3>
+            <p>Discover Chile. Play. Protect.</p>
+            <p class="copyright">&copy; 2026 NOMADA XPLORE. All rights reserved.</p>
+        </div>
+    </footer>
+
+    <!-- SCRIPTS -->
+    <script>
+        function checkUserSession() {
+            let savedUser = localStorage.getItem('nomada_user');
+            let authContainer = document.getElementById('nav-auth-container');
+
+            if (savedUser) {
+                let username = savedUser.split('@')[0];
+                authContainer.innerHTML = `<button class="btn-login-nav active-user" onclick="openProfileModal()">🌱 ${username}</button>`;
+            } else {
+                authContainer.innerHTML = `<button class="btn-login-nav" onclick="openLoginModal()">👤 Sign In</button>`;
+            }
+        }
+
+        function openLoginModal() {
+            document.getElementById('loginModal').style.display = 'flex';
+        }
+
+        function closeLoginModal() {
+            document.getElementById('loginModal').style.display = 'none';
+        }
+
+        function openProfileModal() {
+            let savedUser = localStorage.getItem('nomada_user') || 'explorer@nomadaxplore.com';
+            let username = savedUser.split('@')[0];
+            
+            document.getElementById('profile-username').textContent = username.charAt(0).toUpperCase() + username.slice(1);
+            document.getElementById('profile-email').textContent = savedUser;
+            document.getElementById('profileModal').style.display = 'flex';
+        }
+
+        function closeProfileModal() {
+            document.getElementById('profileModal').style.display = 'none';
+        }
+
+        function handleLogin(event) {
+            event.preventDefault();
+            let email = document.getElementById('email').value;
+            
+            localStorage.setItem('nomada_user', email);
+            closeLoginModal();
+            checkUserSession();
+
+            Swal.fire({
+                title: 'Welcome Back!',
+                text: 'You are now logged in as ' + email,
+                icon: 'success',
+                confirmButtonText: 'Let\'s Explore',
+                background: '#11221b',
+                color: '#ffffff',
+                confirmButtonColor: '#52b788'
+            });
+        }
+
+        function logout() {
+            localStorage.removeItem('nomada_user');
+            closeProfileModal();
+            checkUserSession();
+
+            Swal.fire({
+                title: 'Logged Out',
+                text: 'See you on your next eco-adventure!',
+                icon: 'info',
+                confirmButtonText: 'OK',
+                background: '#11221b',
+                color: '#ffffff',
+                confirmButtonColor: '#52b788'
+            });
+        }
+
+        function showSignupAlert(event) {
+            event.preventDefault();
+            closeLoginModal();
+
+            Swal.fire({
+                title: 'Join Nomada Xplore',
+                text: 'Registration feature coming soon. Get ready to collect EcoPoints!',
+                icon: 'info',
+                confirmButtonText: 'Got it',
+                background: '#11221b',
+                color: '#ffffff',
+                confirmButtonColor: '#52b788'
+            });
+        }
+
+        window.onclick = function(event) {
+            let loginModal = document.getElementById('loginModal');
+            let profileModal = document.getElementById('profileModal');
+            if (event.target === loginModal) closeLoginModal();
+            if (event.target === profileModal) closeProfileModal();
+        }
+
+        function showZone(zoneId, btnElement) {
+            document.getElementById('default-hint').style.display = 'block';
+            document.getElementById('searchInput').value = '';
+            document.getElementById('search-results-box').innerHTML = '';
+            document.getElementById('search-results-box').style.display = 'none';
+
+            const containers = document.querySelectorAll('.destinations-container');
+            containers.forEach(container => container.classList.remove('active'));
+
+            const buttons = document.querySelectorAll('.zone-btn');
+            buttons.forEach(btn => btn.classList.remove('active'));
+
+            document.getElementById('zone-' + zoneId).classList.add('active');
+            btnElement.classList.add('active');
+        }
+
+        function searchQuests() {
+            let input = document.getElementById('searchInput').value.toLowerCase().trim();
+            let resultsBox = document.getElementById('search-results-box');
+            let cards = document.querySelectorAll('.destination-card');
+            let defaultHint = document.getElementById('default-hint');
+
+            resultsBox.innerHTML = '';
+
+            if (input === '') {
+                resultsBox.style.display = 'none';
+                defaultHint.style.display = 'block';
+                return;
+            }
+
+            resultsBox.style.display = 'flex';
+            defaultHint.style.display = 'none';
+
+            let found = false;
+            
+            cards.forEach(card => {
+                let text = card.textContent.toLowerCase();
+                if (text.includes(input) && !found) {
+                    found = true;
+                    let clone = card.cloneNode(true);
+                    resultsBox.appendChild(clone);
+                }
+            });
+
+            if (!found) {
+                resultsBox.innerHTML = '<p style="color: var(--white); text-align:center; width:100%; padding: 15px;">No quests found matching your search.</p>';
+            }
+        }
+    </script>
+</body>
+</html>
